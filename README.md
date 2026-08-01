@@ -1,6 +1,6 @@
 # DevOps Project
 
-This repository contains my DevOps comprehensive assignment.
+This repository contains the CI/CD feature version of my DevOps comprehensive assignment.
 
 ## Topics
 
