@@ -1,0 +1,36 @@
+# Grafana configuration for the local Minikube cluster.
+
+image:
+  repository: grafana/grafana
+  tag: "10.4.18"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  nodePort: 30091
+
+persistence:
+  enabled: false
+
+grafana.ini:
+  plugins:
+    angular_support_enabled: true
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        isDefault: true
+        editable: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
