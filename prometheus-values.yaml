@@ -1,0 +1,39 @@
+# Prometheus configuration for Minikube.
+
+alertmanager:
+  enabled: false
+
+prometheus-pushgateway:
+  enabled: false
+
+kube-state-metrics:
+  enabled: true
+
+prometheus-node-exporter:
+  enabled: true
+
+server:
+  service:
+    type: NodePort
+    nodePort: 30090
+    servicePort: 80
+
+  persistentVolume:
+    enabled: false
+
+  retention: "6h"
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+extraScrapeConfigs: |
+  - job_name: node
+    scrape_interval: 15s
+    static_configs:
+      - targets:
+          - prometheus-prometheus-node-exporter.monitoring.svc.cluster.local:9100

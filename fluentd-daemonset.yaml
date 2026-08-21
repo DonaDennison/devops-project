@@ -1,0 +1,148 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluentd-config
+  namespace: kube-system
+data:
+  fluent.conf: |
+    <source>
+      @type tail
+      @id kubernetes-container-logs
+
+      path /var/log/containers/*.log
+      pos_file /fluentd/log/containers.log.pos
+      path_key log_file
+      tag kubernetes.*
+
+      read_from_head true
+      refresh_interval 5
+      rotate_wait 5
+
+      <parse>
+        @type json
+        time_key time
+        time_type string
+        time_format %Y-%m-%dT%H:%M:%S.%NZ
+        keep_time_key true
+      </parse>
+    </source>
+
+    <match kubernetes.**>
+      @type elasticsearch
+      @id elasticsearch-output
+
+      host host.minikube.internal
+      port 9200
+      scheme http
+
+      logstash_format true
+      logstash_prefix logstash
+
+      include_tag_key true
+      tag_key fluentd_tag
+      suppress_type_name true
+
+      reconnect_on_error true
+      reload_on_failure true
+      request_timeout 30s
+
+      <buffer>
+        @type file
+        path /fluentd/buffer/elasticsearch
+
+        flush_mode interval
+        flush_interval 5s
+
+        retry_type exponential_backoff
+        retry_forever true
+        retry_max_interval 30
+
+        chunk_limit_size 2m
+        queue_limit_length 8
+      </buffer>
+    </match>
+
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluentd
+  namespace: kube-system
+  labels:
+    app: fluentd
+spec:
+  selector:
+    matchLabels:
+      app: fluentd
+
+  updateStrategy:
+    type: RollingUpdate
+
+  template:
+    metadata:
+      labels:
+        app: fluentd
+    spec:
+      tolerations:
+        - operator: Exists
+
+      terminationGracePeriodSeconds: 30
+
+      containers:
+        - name: fluentd
+          image: fluent/fluentd-kubernetes-daemonset:v1.19.3-debian-elasticsearch8-1.1
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          volumeMounts:
+            - name: varlog
+              mountPath: /var/log
+              readOnly: true
+
+            - name: docker-containers
+              mountPath: /var/lib/docker/containers
+              readOnly: true
+
+            - name: fluentd-config
+              mountPath: /fluentd/etc/fluent.conf
+              subPath: fluent.conf
+              readOnly: true
+
+            - name: fluentd-position
+              mountPath: /fluentd/log
+
+            - name: fluentd-buffer
+              mountPath: /fluentd/buffer
+
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log
+            type: Directory
+
+        - name: docker-containers
+          hostPath:
+            path: /var/lib/docker/containers
+            type: Directory
+
+        - name: fluentd-config
+          configMap:
+            name: fluentd-config
+
+        - name: fluentd-position
+          emptyDir: {}
+
+        - name: fluentd-buffer
+          emptyDir: {}
