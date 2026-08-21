@@ -1,0 +1,24 @@
+wordpressUsername: donaadmin
+wordpressPassword: "REPLACE_WITH_SECURE_PASSWORD"
+wordpressEmail: "dona@example.com"
+wordpressFirstName: Dona
+wordpressLastName: Dennison
+wordpressBlogName: "Dona DevOps WordPress"
+
+replicaCount: 2
+
+service:
+  type: NodePort
+  nodePorts:
+    http: 30081
+
+persistence:
+  enabled: false
+
+mariadb:
+  auth:
+    rootPassword: "REPLACE_WITH_SECURE_ROOT_PASSWORD"
+    password: "REPLACE_WITH_SECURE_DATABASE_PASSWORD"
+  primary:
+    persistence:
+      enabled: false
