@@ -1,0 +1,16 @@
+apiVersion: stable.example.com/v1
+kind: HumberCron
+metadata:
+  name: my-humber-cron-object
+  namespace: default
+
+spec:
+  schedule: "*/5 * * * *"
+  image: "busybox:1.36"
+
+  command:
+    - /bin/sh
+    - -c
+    - 'date; echo "Hello from HumberCron"'
+
+  successfulJobsHistoryLimit: 3

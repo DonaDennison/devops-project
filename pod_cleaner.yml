@@ -1,0 +1,9 @@
+apiVersion: stable.example.com/v1
+kind: PodCleaner
+metadata:
+  name: demo-pod-cleaner
+  namespace: crddemo
+
+spec:
+  minimumAge: 60
+  namespace: crddemo
