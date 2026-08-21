@@ -1,0 +1,22 @@
+apiVersion: skaffold/v4beta13
+kind: Config
+metadata:
+  name: devops-project
+
+build:
+  local:
+    push: false
+  artifacts:
+    - image: donadennison/devops-project
+      context: .
+      docker:
+        dockerfile: Dockerfile
+
+manifests:
+  rawYaml:
+    - k8s/deployment.yaml
+    - k8s/service.yaml
+
+deploy:
+  kubectl: {}
+  

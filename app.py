@@ -6,7 +6,7 @@ app = Flask(__name__)
 @app.route("/")
 def home():
     return jsonify(
-        message="DevOps project is running",
+        message="DevOps project automatically redeployed by Skaffold",
         status="healthy"
     )
 
