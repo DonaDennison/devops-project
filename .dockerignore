@@ -1,0 +1,12 @@
+.git
+.gitignore
+.vscode/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+.venv/
+venv/
+screenshots/
+*.pem
