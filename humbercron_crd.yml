@@ -1,0 +1,82 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: humbercrons.stable.example.com
+
+spec:
+  group: stable.example.com
+  scope: Namespaced
+
+  names:
+    plural: humbercrons
+    singular: humbercron
+    kind: HumberCron
+    shortNames:
+      - hc
+
+  versions:
+    - name: v1
+      served: true
+      storage: true
+
+      additionalPrinterColumns:
+        - name: Schedule
+          type: string
+          jsonPath: .spec.schedule
+
+        - name: Image
+          type: string
+          jsonPath: .spec.image
+
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+
+      schema:
+        openAPIV3Schema:
+          type: object
+          required:
+            - spec
+
+          properties:
+            spec:
+              type: object
+              required:
+                - schedule
+                - image
+
+              properties:
+                schedule:
+                  type: string
+                  description: Cron-formatted execution schedule.
+
+                image:
+                  type: string
+                  minLength: 1
+                  description: Container image used by the scheduled task.
+
+                command:
+                  type: array
+                  description: Optional command passed to the container.
+                  items:
+                    type: string
+
+                successfulJobsHistoryLimit:
+                  type: integer
+                  minimum: 0
+                  default: 3
+                  description: Number of successful jobs to retain.
+
+            status:
+              type: object
+              properties:
+                lastScheduleTime:
+                  type: string
+                  format: date-time
+
+                active:
+                  type: integer
+                  minimum: 0
+
+      subresources:
+        status: {}

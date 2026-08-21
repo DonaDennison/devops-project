@@ -1,0 +1,42 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: podcleaners.stable.example.com
+
+spec:
+  group: stable.example.com
+  scope: Namespaced
+
+  names:
+    plural: podcleaners
+    singular: podcleaner
+    kind: PodCleaner
+    shortNames:
+      - pc
+
+  versions:
+    - name: v1
+      served: true
+      storage: true
+
+      schema:
+        openAPIV3Schema:
+          type: object
+          required:
+            - spec
+
+          properties:
+            spec:
+              type: object
+              required:
+                - minimumAge
+
+              properties:
+                minimumAge:
+                  type: integer
+                  minimum: 0
+                  description: Minimum pod age in minutes before cleanup.
+
+                namespace:
+                  type: string
+                  description: Namespace containing pods eligible for cleanup.
