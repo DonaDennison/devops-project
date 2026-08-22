@@ -1,0 +1,41 @@
+version: 1.0.0
+title: Verify Kubernetes recreates a terminated Nginx pod
+description: >
+  This experiment terminates one Nginx pod with the app=app label
+  and verifies that the Kubernetes Deployment restores the running state.
+tags:
+  - chaos-engineering
+  - kubernetes
+  - pod-recovery
+
+steady-state-hypothesis:
+  title: An Nginx pod with the app=app label is running
+  probes:
+    - type: probe
+      name: nginx-pod-is-running
+      tolerance: true
+      provider:
+        type: python
+        module: chaosk8s.pod.probes
+        func: pods_in_phase
+        arguments:
+          label_selector: "app=app"
+          phase: "Running"
+          ns: "default"
+
+method:
+  - type: action
+    name: terminate-one-nginx-pod
+    provider:
+      type: python
+      module: chaosk8s.pod.actions
+      func: terminate_pods
+      arguments:
+        label_selector: "app=app"
+        ns: "default"
+        rand: true
+        mode: "fixed"
+        qty: 1
+        grace_period: 0
+    pauses:
+      after: 20

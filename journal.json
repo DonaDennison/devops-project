@@ -1,0 +1,187 @@
+{
+  "chaoslib-version": "1.45.0",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "node": "GEDO",
+  "experiment": {
+    "version": "1.0.0",
+    "title": "Test graceful service degradation when its state file is removed",
+    "description": "This experiment removes the service state file and verifies that the corrected service responds with either HTTP 200 or a gracefully handled HTTP 503 response.",
+    "tags": [
+      "chaos-engineering",
+      "flask",
+      "resilience"
+    ],
+    "steady-state-hypothesis": {
+      "title": "The service health endpoint returns an accepted status",
+      "probes": [
+        {
+          "type": "probe",
+          "name": "service-health-status-is-acceptable",
+          "tolerance": [
+            200,
+            503
+          ],
+          "provider": {
+            "type": "http",
+            "url": "http://127.0.0.1:5000/health",
+            "timeout": 5
+          }
+        }
+      ]
+    },
+    "method": [
+      {
+        "type": "action",
+        "name": "remove-the-service-state-file",
+        "provider": {
+          "type": "process",
+          "path": "rm",
+          "arguments": "-f service-state.txt"
+        }
+      }
+    ],
+    "rollbacks": [
+      {
+        "type": "action",
+        "name": "restore-the-service-state-file",
+        "provider": {
+          "type": "process",
+          "path": "sh",
+          "arguments": "-c \"echo ready > service-state.txt\""
+        }
+      }
+    ],
+    "dry": null
+  },
+  "start": "2026-08-22T05:24:55.269154+00:00",
+  "status": "completed",
+  "deviated": false,
+  "steady_states": {
+    "before": {
+      "steady_state_met": true,
+      "probes": [
+        {
+          "activity": {
+            "type": "probe",
+            "name": "service-health-status-is-acceptable",
+            "tolerance": [
+              200,
+              503
+            ],
+            "provider": {
+              "type": "http",
+              "url": "http://127.0.0.1:5000/health",
+              "timeout": 5
+            }
+          },
+          "output": {
+            "status": 200,
+            "headers": {
+              "Server": "Werkzeug/3.1.8 Python/3.12.3",
+              "Date": "Sat, 22 Aug 2026 05:24:55 GMT",
+              "Content-Type": "application/json",
+              "Content-Length": "37",
+              "Connection": "close"
+            },
+            "body": {
+              "state": "ready",
+              "status": "healthy"
+            }
+          },
+          "start": "2026-08-22T05:24:55.269712+00:00",
+          "status": "succeeded",
+          "end": "2026-08-22T05:24:55.272230+00:00",
+          "duration": 0.002518,
+          "tolerance_met": true
+        }
+      ]
+    },
+    "after": {
+      "steady_state_met": true,
+      "probes": [
+        {
+          "activity": {
+            "type": "probe",
+            "name": "service-health-status-is-acceptable",
+            "tolerance": [
+              200,
+              503
+            ],
+            "provider": {
+              "type": "http",
+              "url": "http://127.0.0.1:5000/health",
+              "timeout": 5
+            }
+          },
+          "output": {
+            "status": 503,
+            "headers": {
+              "Server": "Werkzeug/3.1.8 Python/3.12.3",
+              "Date": "Sat, 22 Aug 2026 05:24:55 GMT",
+              "Content-Type": "application/json",
+              "Content-Length": "91",
+              "Connection": "close"
+            },
+            "body": {
+              "handled": true,
+              "message": "The state file is temporarily unavailable",
+              "status": "degraded"
+            }
+          },
+          "start": "2026-08-22T05:24:55.274542+00:00",
+          "status": "succeeded",
+          "end": "2026-08-22T05:24:55.278182+00:00",
+          "duration": 0.00364,
+          "tolerance_met": true
+        }
+      ]
+    },
+    "during": []
+  },
+  "run": [
+    {
+      "activity": {
+        "type": "action",
+        "name": "remove-the-service-state-file",
+        "provider": {
+          "type": "process",
+          "path": "rm",
+          "arguments": "-f service-state.txt"
+        }
+      },
+      "output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "start": "2026-08-22T05:24:55.272594+00:00",
+      "status": "succeeded",
+      "end": "2026-08-22T05:24:55.274293+00:00",
+      "duration": 0.001699
+    }
+  ],
+  "rollbacks": [
+    {
+      "activity": {
+        "type": "action",
+        "name": "restore-the-service-state-file",
+        "provider": {
+          "type": "process",
+          "path": "sh",
+          "arguments": "-c \"echo ready > service-state.txt\""
+        }
+      },
+      "output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "start": "2026-08-22T05:24:55.278479+00:00",
+      "status": "succeeded",
+      "end": "2026-08-22T05:24:55.283950+00:00",
+      "duration": 0.005471
+    }
+  ],
+  "end": "2026-08-22T05:24:55.284040+00:00",
+  "duration": 0.016102313995361328
+}
