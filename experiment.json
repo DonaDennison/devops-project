@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "title": "Test graceful service degradation when its state file is removed",
+  "description": "This experiment removes the service state file and verifies that the corrected service responds with either HTTP 200 or a gracefully handled HTTP 503 response.",
+  "tags": [
+    "chaos-engineering",
+    "flask",
+    "resilience"
+  ],
+  "steady-state-hypothesis": {
+    "title": "The service health endpoint returns an accepted status",
+    "probes": [
+      {
+        "type": "probe",
+        "name": "service-health-status-is-acceptable",
+        "tolerance": [
+          200,
+          503
+        ],
+        "provider": {
+          "type": "http",
+          "url": "http://127.0.0.1:5000/health",
+          "timeout": 5
+        }
+      }
+    ]
+  },
+  "method": [
+    {
+      "type": "action",
+      "name": "remove-the-service-state-file",
+      "provider": {
+        "type": "process",
+        "path": "rm",
+        "arguments": "-f service-state.txt"
+      }
+    }
+  ],
+  "rollbacks": [
+    {
+      "type": "action",
+      "name": "restore-the-service-state-file",
+      "provider": {
+        "type": "process",
+        "path": "sh",
+        "arguments": "-c \"echo ready > service-state.txt\""
+      }
+    }
+  ]
+}

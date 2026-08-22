@@ -1,0 +1,154 @@
+{
+  "chaoslib-version": "1.45.0",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "node": "GEDO",
+  "experiment": {
+    "version": "1.0.0",
+    "title": "Verify Kubernetes recreates a terminated Nginx pod",
+    "description": "This experiment terminates one Nginx pod with the app=app label and verifies that the Kubernetes Deployment restores the running state.\n",
+    "tags": [
+      "chaos-engineering",
+      "kubernetes",
+      "pod-recovery"
+    ],
+    "steady-state-hypothesis": {
+      "title": "An Nginx pod with the app=app label is running",
+      "probes": [
+        {
+          "type": "probe",
+          "name": "nginx-pod-is-running",
+          "tolerance": true,
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "pods_in_phase",
+            "arguments": {
+              "label_selector": "app=app",
+              "phase": "Running",
+              "ns": "default"
+            }
+          }
+        }
+      ]
+    },
+    "method": [
+      {
+        "type": "action",
+        "name": "terminate-one-nginx-pod",
+        "provider": {
+          "type": "python",
+          "module": "chaosk8s.pod.actions",
+          "func": "terminate_pods",
+          "arguments": {
+            "label_selector": "app=app",
+            "ns": "default",
+            "rand": true,
+            "mode": "fixed",
+            "qty": 1,
+            "grace_period": 0
+          }
+        },
+        "pauses": {
+          "after": 20
+        }
+      }
+    ],
+    "dry": null
+  },
+  "start": "2026-08-22T05:37:40.884777+00:00",
+  "status": "completed",
+  "deviated": false,
+  "steady_states": {
+    "before": {
+      "steady_state_met": true,
+      "probes": [
+        {
+          "activity": {
+            "type": "probe",
+            "name": "nginx-pod-is-running",
+            "tolerance": true,
+            "provider": {
+              "type": "python",
+              "module": "chaosk8s.pod.probes",
+              "func": "pods_in_phase",
+              "arguments": {
+                "label_selector": "app=app",
+                "phase": "Running",
+                "ns": "default"
+              }
+            }
+          },
+          "output": true,
+          "start": "2026-08-22T05:37:40.885557+00:00",
+          "status": "succeeded",
+          "end": "2026-08-22T05:37:40.910070+00:00",
+          "duration": 0.024513,
+          "tolerance_met": true
+        }
+      ]
+    },
+    "after": {
+      "steady_state_met": true,
+      "probes": [
+        {
+          "activity": {
+            "type": "probe",
+            "name": "nginx-pod-is-running",
+            "tolerance": true,
+            "provider": {
+              "type": "python",
+              "module": "chaosk8s.pod.probes",
+              "func": "pods_in_phase",
+              "arguments": {
+                "label_selector": "app=app",
+                "phase": "Running",
+                "ns": "default"
+              }
+            }
+          },
+          "output": true,
+          "start": "2026-08-22T05:38:01.741612+00:00",
+          "status": "succeeded",
+          "end": "2026-08-22T05:38:01.779076+00:00",
+          "duration": 0.037464,
+          "tolerance_met": true
+        }
+      ]
+    },
+    "during": []
+  },
+  "run": [
+    {
+      "activity": {
+        "type": "action",
+        "name": "terminate-one-nginx-pod",
+        "provider": {
+          "type": "python",
+          "module": "chaosk8s.pod.actions",
+          "func": "terminate_pods",
+          "arguments": {
+            "label_selector": "app=app",
+            "ns": "default",
+            "rand": true,
+            "mode": "fixed",
+            "qty": 1,
+            "grace_period": 0
+          }
+        },
+        "pauses": {
+          "after": 20
+        }
+      },
+      "output": [
+        "chaos-nginx-7bc44db8bc-gjbg7"
+      ],
+      "start": "2026-08-22T05:37:40.910516+00:00",
+      "status": "succeeded",
+      "end": "2026-08-22T05:37:40.943947+00:00",
+      "duration": 0.033431
+    }
+  ],
+  "rollbacks": [],
+  "end": "2026-08-22T05:38:01.779904+00:00",
+  "duration": 20.89703631401062
+}
